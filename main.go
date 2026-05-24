@@ -29,6 +29,12 @@ var (
 	//go:embed public/*
 	publicFs embed.FS
 
+	//go:embed internal/index.html
+	indexHtml string
+
+	//go:embed internal/not_found.html
+	notFoundHtml string
+
 	log = plain.New(plain.WithDate(plain.RFC3339Local))
 )
 
@@ -91,6 +97,14 @@ func main() {
 	r.Use(middleware.Recoverer)
 	r.Use(log.Middleware())
 
+	indexHandler := handle200("index", indexHtml, config.Host(), Version)
+	notFoundHandler := handle404("not_found", notFoundHtml, config.Host(), Version)
+
+	r.Get("/index", indexHandler)
+	r.Get("/not_found", notFoundHandler)
+
+	r.NotFound(notFoundHandler)
+
 	fs := http.FileServer(http.FS(public))
 	r.Handle("/*", fs)
 
@@ -129,7 +143,7 @@ func main() {
 		}
 	}()
 
-	log.WaitForInterrupt(false)
+	log.WaitForInterrupt()
 
 	log.Warnln("Shutting down...")
 

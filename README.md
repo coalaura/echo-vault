@@ -132,6 +132,45 @@ location / {
 }
 ```
 
+### Custom Image Domains (`/index` & `/not_found`)
+
+If you host your images on a separate custom domain (e.g., `i.example.com`) and serve them directly via Nginx, users visiting the root `/` of your image domain will hit an empty directory index and broken links will result in generic Nginx 404 pages.
+
+To handle this cleanly, Echo-Vault provides `/index` (a landing page indicating the domain hosts media) and `/not_found` (a matching 404 page). You can configure Nginx on your image domain to fallback to these endpoints:
+
+```nginx
+# Custom Image Domain Server Block (e.g., i.example.com)
+server {
+    listen 80;
+    server_name i.example.com;
+
+    root /path/to/your/storage/;
+
+    error_page 404 = @notFound;
+
+    # Try serving files directly from your storage folder.
+    # Fallback to the landing page if the root or directory is accessed.
+    location / {
+        try_files $uri @index;
+
+        etag on;
+        expires 30d;
+    }
+
+    location @index {
+        proxy_pass       http://localhost:8080/index;
+        proxy_set_header Host            $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    location @notFound {
+        proxy_pass       http://localhost:8080/not_found;
+        proxy_set_header Host            $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+```
+
 ### Authentication
 
 All API routes under `/upload` and `/echos` expect `Authorization: Bearer <token>`. The Web UI handles this automatically via a login prompt.

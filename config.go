@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
 	"strings"
@@ -10,6 +11,7 @@ import (
 	"github.com/goccy/go-yaml"
 )
 
+// gost:preserve-layout
 type EchoConfigServer struct {
 	URL            string `yaml:"url"`
 	Port           int    `yaml:"port"`
@@ -20,6 +22,7 @@ type EchoConfigServer struct {
 	DeleteOrphans  bool   `yaml:"delete_orphans"`
 }
 
+// gost:preserve-layout
 type EchoConfigBackup struct {
 	Enabled     bool `yaml:"enabled"`
 	Interval    int  `yaml:"interval"`
@@ -181,6 +184,15 @@ func (c *EchoConfig) MaxFileSizeBytes() int64 {
 
 func (c *EchoConfig) Addr() string {
 	return fmt.Sprintf(":%d", c.Server.Port)
+}
+
+func (c *EchoConfig) Host() string {
+	u, err := url.Parse(c.Server.URL)
+	if err != nil {
+		return ""
+	}
+
+	return u.Hostname()
 }
 
 func (e *EchoConfig) Store() error {
