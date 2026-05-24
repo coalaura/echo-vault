@@ -21,13 +21,13 @@ A blazing fast, minimal ShareX backend written in Go. Echo-Vault features a powe
 ## Installation
 
 1. Download the [latest release](https://github.com/coalaura/echo-vault/releases/latest) or build from source.
-2. **Install dependencies.** `ffmpeg` and `ffprobe` are required for video/GIF features. `gifsicle` is required for GIF optimization.
+2. **Install dependencies.** `ffmpeg` and `ffprobe` are required for video/GIF features.
 ```bash
 # Debian/Ubuntu
-sudo apt install ffmpeg gifsicle
+sudo apt install ffmpeg
 
 # Arch Linux
-sudo pacman -S ffmpeg gifsicle
+sudo pacman -S ffmpeg
 ```
 3. Run the binary once in the target directory to create `config.yml` and `storage/`.
 4. Edit `config.yml` to enable features and set your domain, port, and upload token.
