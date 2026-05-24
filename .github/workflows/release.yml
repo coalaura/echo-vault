@@ -136,13 +136,13 @@ jobs:
       - name: Package Models
         run: |
           mkdir -p build
-          tar -czf build/echo_vault_models.tar.gz onnx/models
+          tar -czf build/clip_model.tar.gz onnx/models
 
       - name: Upload models artifact
         uses: actions/upload-artifact@v6
         with:
-          name: echo_vault_models.tar.gz
-          path: build/echo_vault_models.tar.gz
+          name: clip_model.tar.gz
+          path: build/clip_model.tar.gz
 
   release:
     needs: [build, build-models]
