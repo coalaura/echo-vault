@@ -119,8 +119,8 @@ func main() {
 
 	r.Get("/i/{hash}.{ext}", viewEchoHandler)
 
-	r.Get("/not_found", errorHandler.Handler(http.StatusOK))
-	r.NotFound(errorHandler.Handler(http.StatusOK))
+	r.Get("/not_found", errorHandler.Handler(http.StatusNotFound))
+	r.NotFound(errorHandler.Handler(http.StatusNotFound))
 
 	addr := config.Addr()
 
