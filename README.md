@@ -29,6 +29,11 @@ sudo apt install ffmpeg
 # Arch Linux
 sudo pacman -S ffmpeg
 ```
+
+If you are using the AI-enabled version (for semantic screenshot search), download the appropriate **ONNX Runtime** shared library (v1.16.0+ recommended) for your platform from the [ONNX Runtime Releases](https://github.com/microsoft/onnxruntime/releases):
+- **Windows**: Download `onnxruntime-win-x64-<version>.zip`, extract `onnxruntime.dll` and place it in `onnx/lib/onnxruntime.dll` next to the `echo_vault.exe` binary.
+- **Linux**: Download `onnxruntime-linux-x64-<version>.tgz`, extract `libonnxruntime.so.<version>`, rename/symlink it to `libonnxruntime.so` if necessary and place it in `onnx/lib/libonnxruntime.so` next to the `echo_vault` binary.
+
 3. Run the binary once in the target directory to create `config.yml` and `storage/`.
 4. Edit `config.yml` to enable features and set your domain, port, and upload token.
 5. (Optional) Install the provided [echo_vault.service](echo_vault.service) unit next to the binary.

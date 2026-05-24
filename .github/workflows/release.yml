@@ -137,14 +137,8 @@ jobs:
           mkdir -p "$STAGE/onnx/models"
           cp -R onnx/models/* "$STAGE/onnx/models/"
 
-          # Copy only relevant platform libs
-          if [[ "$GOOS" == "windows" ]]; then
-            PLAT="windows-amd64"
-          else
-            PLAT="linux-amd64"
-          fi
-          mkdir -p "$STAGE/onnx/lib/$PLAT"
-          cp -R "onnx/lib/$PLAT/"* "$STAGE/onnx/lib/$PLAT/"
+          # Create blank lib directory for user downloads
+          mkdir -p "$STAGE/onnx/lib"
 
           # Create tarball
           tar -czf "build/${{ matrix.out }}" -C "$STAGE" .

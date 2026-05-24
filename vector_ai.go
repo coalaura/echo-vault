@@ -155,13 +155,12 @@ func (s *VectorStore) Delete(hash string) error {
 
 func resolveONNX(onnxRoot string) (libDir, ortLib, modelsDir string, err error) {
 	modelsDir = filepath.Join(onnxRoot, "models")
+	libDir = filepath.Join(onnxRoot, "lib")
 
 	switch runtime.GOOS {
 	case "windows":
-		libDir = filepath.Join(onnxRoot, "lib", "windows-amd64")
 		ortLib = filepath.Join(libDir, "onnxruntime.dll")
 	case "linux":
-		libDir = filepath.Join(onnxRoot, "lib", "linux-amd64")
 		ortLib = filepath.Join(libDir, "libonnxruntime.so")
 	default:
 		return "", "", "", err
