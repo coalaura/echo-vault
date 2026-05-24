@@ -30,9 +30,31 @@ sudo apt install ffmpeg
 sudo pacman -S ffmpeg
 ```
 
-If you are using the AI-enabled version (for semantic screenshot search), download the appropriate **ONNX Runtime** shared library (v1.16.0+ recommended) for your platform from the [ONNX Runtime Releases](https://github.com/microsoft/onnxruntime/releases):
-- **Windows**: Download `onnxruntime-win-x64-<version>.zip`, extract `onnxruntime.dll` and place it in `onnx/lib/onnxruntime.dll` next to the `echo_vault.exe` binary.
-- **Linux**: Download `onnxruntime-linux-x64-<version>.tgz`, extract `libonnxruntime.so.<version>`, rename/symlink it to `libonnxruntime.so` if necessary and place it in `onnx/lib/libonnxruntime.so` next to the `echo_vault` binary.
+If you are using the AI-enabled version (for semantic screenshot search), you must set up the `onnx/` directory structure next to your executable.
+
+The final folder layout should look like this:
+```text
+echo_vault (or echo_vault.exe)
+onnx/
+├── lib/
+│   └── libonnxruntime.so (or onnxruntime.dll)
+└── models/
+    ├── clip_tokenizer/
+    │   ├── tokenizer.json
+    │   └── tokenizer_config.json
+    ├── clip_text.onnx
+    ├── clip_text.onnx.data
+    ├── clip_visual.onnx
+    └── clip_visual.onnx.data
+```
+
+Follow these steps to set it up:
+
+1. **Download the Binary**: Choose either `echo_vault_linux-amd64_ai` or `echo_vault_windows-amd64_ai.exe` and rename it to `echo_vault` (or `echo_vault.exe`).
+2. **Download & Extract Models**: Download `models.tar.gz` from the release assets and extract it inside the same directory as the binary. This automatically creates the `onnx/models/` folder.
+3. **Install ONNX Runtime**: Download the appropriate shared library (v1.16.0+ recommended) for your platform from the [ONNX Runtime Releases](https://github.com/microsoft/onnxruntime/releases):
+   - **Windows**: Download `onnxruntime-win-x64-<version>.zip`, extract `onnxruntime.dll` and place it in `onnx/lib/onnxruntime.dll`.
+   - **Linux**: Download `onnxruntime-linux-x64-<version>.tgz`, extract `libonnxruntime.so.<version>`, rename/symlink it to `libonnxruntime.so` and place it in `onnx/lib/libonnxruntime.so`.
 
 3. Run the binary once in the target directory to create `config.yml` and `storage/`.
 4. Edit `config.yml` to enable features and set your domain, port, and upload token.

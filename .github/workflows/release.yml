@@ -31,13 +31,13 @@ jobs:
             goarch: amd64
             zig_target: x86_64-windows-gnu
             ai: true
-            out: echo_vault_windows-amd64_ai.tar.gz
+            out: echo_vault_windows-amd64_ai.exe
 
           - goos: linux
             goarch: amd64
             zig_target: x86_64-linux-gnu
             ai: true
-            out: echo_vault_linux-amd64_ai.tar.gz
+            out: echo_vault_linux-amd64_ai
 
       fail-fast: false
 
@@ -45,7 +45,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          lfs: true
           fetch-depth: 0
 
       - name: Set up Zig
@@ -117,34 +116,7 @@ jobs:
             -ldflags "-s -w -X 'main.Version=${{ github.ref_name }}' $LDFLAGS" \
             -o "$BIN_TMP" .
 
-          if [[ "${{ matrix.ai }}" != "true" ]]; then
-            mv "$BIN_TMP" "build/${{ matrix.out }}"
-            exit 0
-          fi
-
-          # AI: create tar.gz with: ./echo_vault(.exe) + ./onnx/ (filtered to platform)
-          STAGE="build/_stage"
-          rm -rf "$STAGE"
-          mkdir -p "$STAGE"
-
-          # Put binary in the tarball with a simple name
-          mv "$BIN_TMP" "$STAGE/echo_vault${BIN_EXT}"
-          if [[ "$GOOS" == "linux" ]]; then
-            chmod +x "$STAGE/echo_vault"
-          fi
-
-          # Copy models
-          mkdir -p "$STAGE/onnx/models"
-          cp -R onnx/models/* "$STAGE/onnx/models/"
-
-          # Create blank lib directory for user downloads
-          mkdir -p "$STAGE/onnx/lib"
-
-          # Create tarball
-          tar -czf "build/${{ matrix.out }}" -C "$STAGE" .
-
-          # Cleanup
-          rm -rf "$STAGE"
+          mv "$BIN_TMP" "build/${{ matrix.out }}"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v6
@@ -152,8 +124,28 @@ jobs:
           name: ${{ matrix.out }}
           path: build/${{ matrix.out }}
 
+  build-models:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          lfs: true
+          fetch-depth: 1
+
+      - name: Package Models
+        run: |
+          mkdir -p build
+          tar -czf build/echo_vault_models.tar.gz onnx/models
+
+      - name: Upload models artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: echo_vault_models.tar.gz
+          path: build/echo_vault_models.tar.gz
+
   release:
-    needs: build
+    needs: [build, build-models]
     runs-on: ubuntu-latest
     steps:
       - name: Download all build artifacts
