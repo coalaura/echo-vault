@@ -53,10 +53,12 @@ server:
   direct: false
   # upload token for authentication, leave empty to disable auth (default: p4$$w0rd)
   token: p4$$w0rd
-  # maximum upload file-size in MB (default: 10MB)
-  max_file_size: 10
+  # maximum upload file-size in MB (default: 20MB)
+  max_file_size: 20
   # maximum concurrent uploads (default: 4)
   max_concurrency: 4
+  # if echos without their file should be deleted (default: false)
+  delete_orphans: false
 
 backup:
   # if backups should be created (default: true)
@@ -79,25 +81,12 @@ images:
 videos:
   # allow video uploads (requires ffmpeg; default: false)
   enabled: false
-  # target format for videos (mp4, webm, mov, m4v, mkv or gif; default: mp4)
-  format: mp4
 
 gifs:
-  # allow gif uploads (requires ffmpeg if target is gif; default: false)
+  # allow gif uploads (requires ffmpeg when using gif as target; default: true)
   enabled: true
   # target format for gifs (gif or webp; default: webp)
   format: webp
-ai:
-  # openrouter token for image tagging (if empty, disables image tagging; default: )
-  openrouter_token: ""
-  # model used for image tagging (requires vision and structured output support; default: google/gemma-3-27b-it)
-  tagging_model: google/gemma-3-27b-it
-  # model used for embedding (requires embedding support; default: openai/text-embedding-3-small)
-  embedding_model: openai/text-embedding-3-small
-  # if echos without tags should be re-tagged (default: false)
-  re_tag_empty: false
-  # minimum similarity percentage (0-100) for search results to be included (default: 40)
-  min_similarity: 40
 ```
 
 ## API & Nginx
