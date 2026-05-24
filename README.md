@@ -132,11 +132,11 @@ location / {
 }
 ```
 
-### Custom Image Domains (`/index` & `/not_found`)
+### Custom Image Domains (`/not_found`)
 
-If you host your images on a separate custom domain (e.g., `i.example.com`) and serve them directly via Nginx, users visiting the root `/` of your image domain will hit an empty directory index and broken links will result in generic Nginx 404 pages.
+If you host your images on a separate custom domain (e.g., `i.example.com`) and serve them directly via Nginx, users visiting the root `/` of your image domain will hit an empty directory index, and broken links will result in generic Nginx 404 pages.
 
-To handle this cleanly, Echo-Vault provides `/index` (a landing page indicating the domain hosts media) and `/not_found` (a matching 404 page). You can configure Nginx on your image domain to fallback to these endpoints:
+To handle this cleanly, Echo-Vault provides a generic `/not_found` endpoint that renders a clean, templated error page. You can configure Nginx on your image domain to fallback to this page:
 
 ```nginx
 # Custom Image Domain Server Block (e.g., i.example.com)
@@ -148,19 +148,12 @@ server {
 
     error_page 404 = @notFound;
 
-    # Try serving files directly from your storage folder.
-    # Fallback to the landing page if the root or directory is accessed.
+    # Try serving files directly from your storage folder, falling back to 404
     location / {
-        try_files $uri @index;
+        try_files $uri =404;
 
         etag on;
         expires 30d;
-    }
-
-    location @index {
-        proxy_pass       http://localhost:8080/index;
-        proxy_set_header Host            $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
 
     location @notFound {

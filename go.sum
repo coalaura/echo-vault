@@ -1,3 +1,5 @@
+github.com/coalaura/lock v0.1.2 h1:bz5PF8I3awFv0v8I8uQXgcfEp5ABJxNMZRk2ItaOQMQ=
+github.com/coalaura/lock v0.1.2/go.mod h1:3xV4zyg6jhPyPK08qiP9AdzlNt72HO0MaAuMOh/v9Kw=
 github.com/coalaura/plain v1.4.3 h1:BKup0c+61D0HJPwYM9ddh+3CsHzMXWg6vGhRP/mmVXc=
 github.com/coalaura/plain v1.4.3/go.mod h1:jcMR/C9RDdl8EQOHD4d/u8DoO1AI00fLDJfdfmrCFNA=
 github.com/coalaura/schgo v0.2.0 h1:rGxeCiOkovDYp4iGNZmF2/QqklWp9a9eoucIoFeby34=

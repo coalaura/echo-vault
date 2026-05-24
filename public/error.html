@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>404 Not Found // Echo Vault</title>
+		<title>{{ .code }} {{ .name }} // Echo Vault</title>
 		<style>
 			:root {
 				--bg: #111111;
@@ -26,18 +26,18 @@
 				background-color: var(--bg);
 				color: var(--text-main);
 				font-family: var(--font-sans);
-				height: 100vh;
+				min-height: 100vh;
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				overflow: hidden;
+				padding: 1.5rem;
 				-webkit-font-smoothing: antialiased;
 				-moz-osx-font-smoothing: grayscale;
 			}
 
 			.vault-card {
 				width: 100%;
-				max-width: 380px;
+				max-width: 420px;
 				padding: 2.25rem;
 				border: 1px solid var(--border);
 				background: var(--surface);
@@ -123,10 +123,13 @@
 
 			.info-label {
 				color: var(--text-muted);
+				padding-right: 1rem;
+				flex-shrink: 0;
 			}
 
 			.info-value {
 				color: var(--text-main);
+				text-align: right;
 			}
 
 			.footer {
@@ -171,29 +174,38 @@
 		<div class="vault-card">
 			<div class="header">
 				<h1>Echo Vault</h1>
+
 				<div class="status">
 					<span class="status-dot"></span>
-					<span>404 ERROR</span>
+					<span>{{ .code }} ERROR</span>
 				</div>
 			</div>
+
 			<div class="content">
 				<div class="info-row">
 					<span class="info-label">NODE_ID</span>
 					<span class="info-value">{{ .host }}</span>
 				</div>
+
 				<div class="info-row">
 					<span class="info-label">REQUEST_PATH</span>
-					<span class="info-value" style="word-break: break-all;">{{ .path }}</span>
+					<span class="info-value" style="word-break: break-all;" id="path"></span>
 				</div>
+
 				<div class="info-row">
 					<span class="info-label">STATUS</span>
-					<span class="info-value" style="color: var(--error);">NOT_FOUND</span>
+					<span class="info-value" style="color: var(--error); text-transform: uppercase;">{{ .name }}</span>
 				</div>
 			</div>
+
 			<div class="footer">
 				<span style="color: var(--text-muted);">{{ .version }}</span>
 				<a href="https://github.com/coalaura/echo-vault" target="_blank" rel="noopener">ECHO_VAULT // SOURCE</a>
 			</div>
 		</div>
+
+		<script>
+			document.getElementById("path").textContent = window.location.pathname;
+		</script>
 	</body>
 </html>

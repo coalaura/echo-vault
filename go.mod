@@ -3,6 +3,7 @@ module echovault
 go 1.26.3
 
 require (
+	github.com/coalaura/lock v0.1.2
 	github.com/coalaura/plain v1.4.3
 	github.com/coalaura/schgo v0.2.0
 	github.com/coalaura/webp v1.6.4

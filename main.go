@@ -29,11 +29,7 @@ var (
 	//go:embed public/*
 	publicFs embed.FS
 
-	//go:embed internal/index.html
-	indexHtml string
-
-	//go:embed internal/not_found.html
-	notFoundHtml string
+	errorHandler *ErrorHandler
 
 	log = plain.New(plain.WithDate(plain.RFC3339Local))
 )
@@ -60,6 +56,11 @@ func main() {
 
 		defer vector.Close()
 	}
+
+	log.Println("Preparing error handler...")
+
+	errorHandler, err = NewErrorHandler()
+	log.MustFail(err)
 
 	log.Println("Connecting to database...")
 
@@ -97,16 +98,7 @@ func main() {
 	r.Use(middleware.Recoverer)
 	r.Use(log.Middleware())
 
-	indexHandler := handle200("index", indexHtml, config.Host(), Version)
-	notFoundHandler := handle404("not_found", notFoundHtml, config.Host(), Version)
-
-	r.Get("/index", indexHandler)
-	r.Get("/not_found", notFoundHandler)
-
-	r.NotFound(notFoundHandler)
-
-	fs := http.FileServer(http.FS(public))
-	r.Handle("/*", fs)
+	r.Handle("/*", errorHandler.FileServer(http.FS(public)))
 
 	r.Get("/info", infoHandler)
 	r.Get("/verify", verifyHandler)
@@ -126,6 +118,9 @@ func main() {
 	})
 
 	r.Get("/i/{hash}.{ext}", viewEchoHandler)
+
+	r.Get("/not_found", errorHandler.Handler(http.StatusOK))
+	r.NotFound(errorHandler.Handler(http.StatusOK))
 
 	addr := config.Addr()
 

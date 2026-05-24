@@ -40,7 +40,7 @@ func verifyHandler(w http.ResponseWriter, r *http.Request) {
 func viewEchoHandler(w http.ResponseWriter, r *http.Request) {
 	hash := chi.URLParam(r, "hash")
 	if !validateHash(hash) {
-		abort(w, http.StatusBadRequest, "invalid hash format")
+		errorHandler.Handle(w, http.StatusBadRequest)
 
 		log.Warnln("view: invalid hash")
 
@@ -49,7 +49,7 @@ func viewEchoHandler(w http.ResponseWriter, r *http.Request) {
 
 	ext := chi.URLParam(r, "ext")
 	if !config.IsValidImageFormat(ext) && !config.IsValidVideoFormat(ext, false) {
-		abort(w, http.StatusBadRequest, "invalid extension")
+		errorHandler.Handle(w, http.StatusBadRequest)
 
 		log.Warnln("view: invalid extension")
 
@@ -58,7 +58,7 @@ func viewEchoHandler(w http.ResponseWriter, r *http.Request) {
 
 	storage, err := storageAbs()
 	if err != nil {
-		abort(w, http.StatusInternalServerError, "storage configuration error")
+		errorHandler.Handle(w, http.StatusInternalServerError)
 
 		log.Warnln("view: failed to resolve storage")
 		log.Warnln(err)
@@ -66,17 +66,18 @@ func viewEchoHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	path := filepath.Join(storage, hash+"."+ext)
+	name := hash + "." + ext
+	path := filepath.Join(storage, name)
 
 	file, err := os.OpenFile(path, os.O_RDONLY, 0)
 	if err != nil {
 		if os.IsNotExist(err) {
-			abort(w, http.StatusNotFound, "echo not found")
+			errorHandler.Handle(w, http.StatusNotFound)
 
 			return
 		}
 
-		abort(w, http.StatusInternalServerError, "failed to read echo file")
+		errorHandler.Handle(w, http.StatusInternalServerError)
 
 		log.Warnln("view: failed to open file")
 		log.Warnln(err)
