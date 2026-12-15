@@ -18,7 +18,7 @@ A blazing fast, minimal ShareX backend written in Go. Echo-Vault features a powe
 
 |screenshot list|image search|
 |--|--|
-|![example2](.github/example2.png)|![example](.github/example.png)|
+|![list](.github/list.png)|![search](.github/search.png)|
 
 ## Installation
 
