@@ -4,7 +4,7 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-		<meta name="theme-color" content="#111111" />
+		<meta name="theme-color" content="#101113" />
 
 		<title>Echo Vault</title>
 
@@ -17,38 +17,61 @@
 		<div id="app">
 			<section id="login-view" class="hidden">
 				<div class="login-card">
-					<h2>// ACCESS_CONTROL <span class="version-tag"></span></h2>
+					<div class="login-header">
+						<h1 class="brand"><img src="/favicon-light.svg" alt="" />ECHO_VAULT</h1>
+						<span class="version-tag"></span>
+					</div>
 
 					<form id="login-form">
-						<input type="password" id="api-token" placeholder="Enter Access Token" required autocomplete="current-password" />
-						<button type="submit">AUTHENTICATE</button>
+						<label for="api-token"><span aria-hidden="true">//</span> ACCESS TOKEN</label>
+						<div class="input-wrapper">
+							<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="5" /><path d="M13 12h9m-2 0v4m-4-4v3" /></svg>
+							<input type="password" id="api-token" placeholder="Enter your token" required autocomplete="current-password" />
+						</div>
+						<button type="submit">
+							AUTHENTICATE
+							<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+						</button>
+						<div id="login-error" class="error hidden" role="alert">Invalid token</div>
 					</form>
-
-					<div id="login-error" class="error hidden">Invalid Token</div>
 				</div>
 			</section>
 
 			<section id="dashboard-view" class="hidden">
 				<header>
-					<div class="brand">ECHO_VAULT <span class="version-tag"></span> <span id="total-size"></span> <span id="total-count"></span></div>
+					<div class="vault-info">
+						<h1 class="brand"><img src="/favicon-light.svg" alt="" />ECHO_VAULT</h1>
+						<span class="version-tag"></span>
+						<span id="total-count"></span>
+						<span id="total-size"></span>
+					</div>
 
-					<div id="search-wrapper" class="hidden">
-						<input type="text" id="search-input" placeholder="// SEARCH_QUERY" />
+					<div id="search-wrapper" class="input-wrapper hidden">
+						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></svg>
+						<input type="search" id="search-input" placeholder="Search vault" aria-label="Search vault" />
 					</div>
 
 					<div class="actions">
-						<button id="favorites-btn">FAVORITES</button>
+						<button id="favorites-btn" aria-label="Favorites" aria-pressed="false" title="Favorites">
+							<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1z" /></svg>
+							<span>FAVORITES</span>
+						</button>
 						<input type="file" id="file-input" multiple hidden />
-						<button id="upload-trigger">UPLOAD_FILE</button>
-						<button id="logout-btn">DISCONNECT</button>
+						<button id="upload-trigger" aria-label="Upload file" title="Upload file">
+							<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6" /></svg>
+							<span>UPLOAD_FILE</span>
+						</button>
+						<button id="logout-btn" aria-label="Disconnect" title="Disconnect">
+							<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H3v18h7m-1-9h12m-5-5 5 5-5 5" /></svg>
+						</button>
 					</div>
 				</header>
 
 				<main id="gallery"></main>
 
-				<div id="empty-state" class="hidden">
-					<div class="void-icon">∅</div>
-					<div>VOID DETECTED // NO_DATA</div>
+				<div id="empty-state" class="hidden" role="status">
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h8l2 3h10v12H2z" /></svg>
+					<div id="empty-message"></div>
 				</div>
 
 				<div id="loader" class="hidden">

@@ -31,6 +31,7 @@
 		$loginError = document.getElementById("login-error"),
 		$gallery = document.getElementById("gallery"),
 		$emptyState = document.getElementById("empty-state"),
+		$emptyMessage = document.getElementById("empty-message"),
 		$loader = document.getElementById("loader"),
 		$dropOverlay = document.getElementById("drop-overlay"),
 		$searchWrapper = document.getElementById("search-wrapper"),
@@ -127,10 +128,24 @@
 	function updateStatsUI() {
 		$totalSize.textContent = formatBytes(State.stats.size);
 		$totalSize.title = formatBytesFull(State.stats.size);
-		$totalCount.textContent = State.stats.count.toLocaleString();
+		$totalCount.textContent = `${State.stats.count.toLocaleString()} ${State.stats.count === 1 ? "file" : "files"}`;
+	}
+
+	function showEmptyState() {
+		if (State.query) {
+			$emptyMessage.textContent = State.favorites ? "No favorites match your search." : "No files match your search.";
+		} else if (State.favorites) {
+			$emptyMessage.textContent = "Star a file to see it here.";
+		} else {
+			$emptyMessage.textContent = "Your vault is empty. Upload a file to get started.";
+		}
+
+		$emptyState.classList.remove("hidden");
 	}
 
 	function renderBatch(items, method = "append") {
+		$emptyState.classList.add("hidden");
+
 		const fragment = document.createDocumentFragment(),
 			list = Array.isArray(items) ? items : [items];
 
@@ -211,6 +226,7 @@
 		link.href = item.url;
 		link.target = "_blank";
 		link.className = "echo-link";
+		link.setAttribute("aria-label", `Preview ${item.hash}`);
 
 		const loader = document.createElement("div");
 
@@ -343,7 +359,7 @@
 		actions.append(
 			makeActionButton(item.hash, "FAVORITE", "favorite", "favorite"),
 			makeActionButton(item.hash, "COPY", "copy"),
-			makeActionButton(item.hash, "DEL", "delete", "delete"),
+			makeActionButton(item.hash, "DELETE", "delete", "delete"),
 		);
 
 		const info = document.createElement("div");
@@ -534,7 +550,7 @@
 		const favBtn = node.querySelector(`[data-action="favorite"]`);
 
 		if (favBtn) {
-			favBtn.classList.toggle("active", !!item.favorited);
+			favBtn.setAttribute("aria-pressed", String(!!item.favorited));
 		}
 
 		let simBadge = node.querySelector(".echo-similarity");
@@ -686,7 +702,7 @@
 		State.cache.clear();
 
 		$searchInput.value = "";
-		$favoritesBtn.classList.remove("active");
+		$favoritesBtn.setAttribute("aria-pressed", "false");
 
 		localStorage.removeItem(StorageKey);
 
@@ -710,6 +726,7 @@
 
 		State.controllers.query = controller;
 
+		$emptyState.classList.add("hidden");
 		$loader.classList.remove("hidden");
 
 		let aborted = false;
@@ -738,8 +755,6 @@
 			const data = await response.json();
 
 			if (data?.echos?.length) {
-				$emptyState.classList.add("hidden");
-
 				State.stats.size = data.size || 0;
 				State.stats.count = data.count || 0;
 
@@ -752,7 +767,7 @@
 				State.hasMore = false;
 
 				if (State.page === 1) {
-					$emptyState.classList.remove("hidden");
+					showEmptyState();
 				}
 			}
 		} catch (error) {
@@ -817,7 +832,7 @@
 			removeUploadingNode(uploadId);
 
 			if ($gallery.children.length === 0) {
-				$emptyState.classList.remove("hidden");
+				showEmptyState();
 			}
 
 			showNotification(err.message, "error");
@@ -890,7 +905,7 @@
 			}
 
 			if (favBtn) {
-				favBtn.classList.toggle("active", !!data.favorited);
+				favBtn.setAttribute("aria-pressed", String(!!data.favorited));
 			}
 
 			const card = node.closest?.(".echo-card") || node;
@@ -918,7 +933,7 @@
 		}
 
 		if ($gallery.children.length === 0) {
-			$emptyState.classList.remove("hidden");
+			showEmptyState();
 		}
 	}
 
@@ -1218,7 +1233,7 @@
 			State.hasMore = true;
 			State.cache.clear();
 
-			$favoritesBtn.classList.toggle("active", State.favorites);
+			$favoritesBtn.setAttribute("aria-pressed", String(State.favorites));
 
 			$gallery.innerHTML = "";
 
