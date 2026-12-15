@@ -36,7 +36,7 @@ func NewErrorHandler() (*ErrorHandler, error) {
 }
 
 func (e *ErrorHandler) Handler(code int) http.HandlerFunc {
-	return e.cached.MustGetOrFill(code, func() http.HandlerFunc {
+	handle, _ := e.cached.WillGetOrFill(code, func() http.HandlerFunc {
 		text := http.StatusText(code)
 
 		var buf bytes.Buffer
@@ -66,6 +66,8 @@ func (e *ErrorHandler) Handler(code int) http.HandlerFunc {
 			w.Write(buf.Bytes())
 		}
 	})
+
+	return handle
 }
 
 func (e *ErrorHandler) Handle(w http.ResponseWriter, code int) {
