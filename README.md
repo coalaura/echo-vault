@@ -16,7 +16,9 @@ A blazing fast, minimal ShareX backend written in Go. Echo-Vault features a powe
 - Smart background backfilling for existing uploads
 - Commented `config.yml` generated on first run
 
-![example](.github/example.png)
+|screenshot list|image search|
+|--|--|
+|![example2](.github/example2.png)|![example](.github/example.png)|
 
 ## Installation
 
