@@ -13,47 +13,20 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
-      matrix:
-        include:
-          - goos: windows
-            goarch: amd64
-            zig_target: x86_64-windows-gnu
-            ai: false
-            out: echo_vault_windows-amd64_noai.exe
-
-          - goos: linux
-            goarch: amd64
-            zig_target: x86_64-linux-musl
-            ai: false
-            out: echo_vault_linux-amd64_noai
-
-          - goos: windows
-            goarch: amd64
-            zig_target: x86_64-windows-gnu
-            ai: true
-            out: echo_vault_windows-amd64_ai.exe
-
-          - goos: linux
-            goarch: amd64
-            zig_target: x86_64-linux-gnu
-            ai: true
-            out: echo_vault_linux-amd64_ai
-
       fail-fast: false
+      matrix:
+        goos: [windows, linux]
+        goarch: [amd64]
+        variant: [noai, ai]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Set up Zig
-        uses: goto-bus-stop/setup-zig@v2
-        with:
-          version: 0.15.2
-
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 'lts/*'
 
@@ -75,60 +48,44 @@ jobs:
 
           rm public/style.css public/script.js
 
-      - name: Set up Go
-        uses: actions/setup-go@v6
+      - name: Build
+        id: build
+        uses: coalaura/build@v1
         with:
-          go-version-file: 'go.mod'
+          os: ${{ matrix.goos }}
+          arch: ${{ matrix.goarch }}
+          cgo: true
+          link: ${{ matrix.goos == 'linux' && matrix.variant == 'ai' && 'dynamic' || 'static' }}
+          optimization: compatible
+          generate: false
+          output: dist/echo_vault_${{ matrix.goos }}-${{ matrix.goarch }}_${{ matrix.variant }}${{ matrix.goos == 'windows' && '.exe' || '' }}
+          go-flags: |
+            ${{ matrix.variant == 'ai' && '-tags=ai' || '' }}
+            -ldflags=-X main.Version=${{ github.ref_name }}
 
-      - name: Build & Package (${{ matrix.goos }} ${{ matrix.goarch }} ai=${{ matrix.ai }})
-        shell: bash
-        env:
-          GOOS: ${{ matrix.goos }}
-          GOARCH: ${{ matrix.goarch }}
-          CGO_ENABLED: 1
-          CC: zig cc -target ${{ matrix.zig_target }}
-          CXX: zig c++ -target ${{ matrix.zig_target }}
-        run: |
-          set -euo pipefail
-          mkdir -p build
-
-          if [[ "${{ matrix.ai }}" == "true" ]]; then
-            TAGS="-tags ai"
-          else
-            TAGS=""
-          fi
-
-          # Static only for linux-musl
-          if [[ "${{ matrix.zig_target }}" == *"musl"* && "${{ matrix.ai }}" != "true" ]]; then
-            LDFLAGS="-linkmode external -extldflags '-static'"
-          else
-            LDFLAGS=""
-          fi
-
-          BIN_EXT=""
-          [[ "$GOOS" == "windows" ]] && BIN_EXT=".exe"
-          BIN_TMP="build/_tmp_echo_vault${BIN_EXT}"
-
-          go build \
-            $TAGS \
-            -trimpath \
-            -buildvcs=false \
-            -ldflags "-s -w -X 'main.Version=${GITHUB_REF_NAME}' $LDFLAGS" \
-            -o "$BIN_TMP" .
-
-          mv "$BIN_TMP" "build/${{ matrix.out }}"
+      - name: Sign
+        id: sign
+        uses: coalaura/sign@v1
+        with:
+          path: ${{ steps.build.outputs.path }}
+          key: ${{ secrets.COALAURA_PFX }}
+          passphrase: ${{ secrets.COALAURA_PFX_PASSWORD }}
+          chain: |
+            https://wiese2.org/pki/issuing.pem
+            https://wiese2.org/pki/root.pem
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.out }}
-          path: build/${{ matrix.out }}
+          name: signed-echo-vault-${{ matrix.goos }}-${{ matrix.goarch }}-${{ matrix.variant }}
+          path: ${{ steps.sign.outputs.path }}
+          if-no-files-found: error
 
   build-models:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           lfs: true
           fetch-depth: 1
@@ -139,31 +96,53 @@ jobs:
           tar -czf build/clip_model.tar.gz onnx/models
 
       - name: Upload models artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: clip_model.tar.gz
           path: build/clip_model.tar.gz
+          if-no-files-found: error
 
   release:
     permissions:
       contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     needs: [build, build-models]
     runs-on: ubuntu-latest
     steps:
-      - name: Download all build artifacts
+      - name: Download signed binaries
         uses: actions/download-artifact@v8
         with:
-          path: ./artifacts
+          pattern: signed-echo-vault-*
+          merge-multiple: true
+          path: dist
 
-      - name: Flatten artifacts
-        run: |
-          mkdir -p ./build
-          find ./artifacts -type f -maxdepth 2 -exec cp {} ./build/ \;
+      - name: Generate checksums
+        working-directory: dist
+        run: sha256sum -b echo_vault_* > SHA256SUMS
+
+      - name: Attest signed binaries
+        uses: actions/attest@v4
+        with:
+          subject-checksums: dist/SHA256SUMS
+
+      - name: Download models
+        uses: actions/download-artifact@v8
+        with:
+          name: clip_model.tar.gz
+          path: dist
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
-          files: ./build/**
+          files: |
+            dist/echo_vault_*
+            dist/SHA256SUMS
+            dist/clip_model.tar.gz
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
           name: "Release ${{ github.ref_name }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
